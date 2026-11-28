@@ -25,7 +25,7 @@ Answer:"""
 
 
 def build_prompt(question: str, chunks: list[Chunk]) -> str:
-    context = "\n\n".join(f"[{c.metadata.get('title', c.metadata.get('source'))}]\n{c.text}" for c in chunks)
+    context = "\n\n".join(f"[{c.metadata.get('title', c.metadata.get('source'))}]\n{c.text.replace('**', '')}" for c in chunks)
     return PROMPT_TEMPLATE.format(context=context, question=question)
 
 
@@ -57,7 +57,7 @@ class Generator:
         if self.backend == "hf":
             inputs = self.tokenizer(prompt, return_tensors="pt", truncation=True, max_length=1024)
             output = self.model.generate(**inputs, max_new_tokens=128, num_beams=1)
-            return self.tokenizer.decode(output[0], skip_special_tokens=True).strip()
+            return self.tokenizer.decode(output[0], skip_special_tokens=True).replace("**", "").strip()
         response = self.client.chat.completions.create(
             model=self.model_name,
             messages=[{"role": "user", "content": prompt}],

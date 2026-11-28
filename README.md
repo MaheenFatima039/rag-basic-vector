@@ -159,6 +159,24 @@ Sources:
 | | `--llm` | `hf` | `hf`, `openai` or `none` |
 | | `--show-context` | off | Print the retrieved chunks |
 
+## Example results
+
+Output of `python demo.py` on a Windows laptop (CPU only, default models, about 1–2 seconds per question after a 22-second model load):
+
+| Question | Answer (flan-t5-base) | Top source (similarity) |
+|---|---|---|
+| How many days of annual leave do full-time employees get? | 22 | 01_leave_policy.md (0.707) |
+| Who needs to approve an expense of $1,500? | your line manager ⚠️ | 03_expenses.md (0.444) |
+| Which days am I expected in the office? | Tuesdays and Thursdays | 02_remote_work.md (0.432) |
+| How quickly must I report a lost laptop, and to whom? | IT service desk within 1 hour of discovering it | 04_it_security.md (0.479) |
+| How long is the probation period? | 6 months | 05_onboarding.md (0.673) |
+| What is the CEO's favourite colour? | I don't know | *(max similarity only 0.164)* |
+
+**Observations:**
+- Retrieval found the right policy document as the top source for every question.
+- The unanswerable question got low similarity scores (below 0.17), and the model correctly said it didn't know.
+- ⚠️ The $1,500 expense answer is incomplete. The policy requires the line manager **and** the department head. The right chunk was retrieved, but the small flan-t5-base model read the approval tiers only partly. This shows the limits of basic RAG with a small generator. A stronger generator (`--llm openai`, or `--llm-model google/flan-t5-large`) should handle multi-part answers like this better. The hybrid RAG repository addresses the retrieval side with reranking.
+
 ## Tests
 
 ```bash
