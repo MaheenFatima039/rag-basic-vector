@@ -70,6 +70,7 @@ rag-basic-vector/
 ├── tests/test_pipeline.py  # offline tests (no model downloads)
 ├── ingest.py               # CLI: build the index
 ├── query.py                # CLI: ask questions
+├── demo.py                 # run example questions in one go
 └── requirements.txt
 ```
 
@@ -121,6 +122,7 @@ Index saved to 'index/'. Now run: python query.py "your question"
 python query.py "How many days of annual leave do full-time employees get?"
 python query.py "What is the hotel limit in London?" --show-context
 python query.py            # interactive mode, type 'exit' to quit
+python demo.py             # runs 6 example questions in one go (models load once)
 ```
 
 The output shows the answer followed by the chunks it was based on:
