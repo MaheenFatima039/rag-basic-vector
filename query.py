@@ -32,7 +32,7 @@ def main() -> None:
     parser.add_argument("question", nargs="?", help="question to ask (omit for interactive mode)")
     parser.add_argument("--index-dir", default="index")
     parser.add_argument("--top-k", type=int, default=4)
-    parser.add_argument("--llm", choices=["hf", "openai", "none"], default="hf")
+    parser.add_argument("--llm", choices=["hf", "groq", "openai", "none"], default="hf")
     parser.add_argument("--llm-model", default=None, help="override the generator model name")
     parser.add_argument("--show-context", action="store_true", help="print the retrieved chunks")
     args = parser.parse_args()

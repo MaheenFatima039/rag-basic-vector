@@ -29,7 +29,7 @@ QUESTIONS = [
 def main() -> None:
     p = argparse.ArgumentParser(description="Run example questions through the basic RAG pipeline")
     p.add_argument("--index-dir", default="index")
-    p.add_argument("--llm", choices=["hf", "openai", "none"], default="hf")
+    p.add_argument("--llm", choices=["hf", "groq", "openai", "none"], default="hf")
     p.add_argument("--top-k", type=int, default=4)
     a = p.parse_args()
 

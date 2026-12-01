@@ -69,6 +69,7 @@ rag-basic-vector/
 │   └── pipeline.py         # ingest() and RAGPipeline (5. retrieve + 6. generate)
 ├── tests/test_pipeline.py  # offline tests (no model downloads)
 ├── ingest.py               # CLI: build the index
+├── app.py                  # Streamlit web app (Groq / local LLM)
 ├── query.py                # CLI: ask questions
 ├── demo.py                 # run example questions in one go
 └── requirements.txt
@@ -100,7 +101,8 @@ pip install -r requirements.txt
 | `transformers`, `torch`, `sentencepiece` | Local generator model (google/flan-t5-base) |
 | `numpy` | Vector maths and the fallback index |
 | `pypdf` | Reading PDF documents |
-| `openai` *(optional)* | Using any OpenAI-compatible LLM API, including a local Ollama server |
+| `openai` | Groq and other OpenAI-compatible LLM APIs, including a local Ollama server |
+| `streamlit` | The web app (`app.py`) |
 | `pytest` *(optional)* | Running the tests |
 
 ## Running it
@@ -143,7 +145,8 @@ Sources:
 | Local Hugging Face model *(default)* | `python query.py "..."` | `google/flan-t5-base`: free, no API key, CPU. Pick another seq2seq model with `--llm-model google/flan-t5-large` |
 | OpenAI | `set LLM_API_KEY=sk-...` then `python query.py "..." --llm openai` | Default model is `gpt-4o-mini`. Change it with `--llm-model` or `LLM_MODEL` |
 | Ollama (local, free) | `set LLM_BASE_URL=http://localhost:11434/v1` and `set LLM_MODEL=llama3.2`, then `--llm openai` | Run `ollama pull llama3.2` first |
-| Groq / other compatible APIs | Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` | Any OpenAI-compatible endpoint works |
+| Groq (free key) | `set GROQ_API_KEY=gsk_...`, then `python query.py "..." --llm groq` | Default model `llama-3.3-70b-versatile`; change it with `--llm-model` |
+| Other compatible APIs | Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`, then `--llm openai` | Any OpenAI-compatible endpoint works |
 | Retrieval only | `python query.py "..." --llm none` | Returns the best passage, which is handy for checking retrieval |
 
 (On macOS/Linux, use `export VAR=value` instead of `set VAR=value`.)
@@ -176,6 +179,24 @@ Output of `python demo.py` on a Windows laptop (CPU only, default models, about 
 - Retrieval found the right policy document as the top source for every question.
 - The unanswerable question got low similarity scores (below 0.17), and the model correctly said it didn't know.
 - ⚠️ The $1,500 expense answer is incomplete. The policy requires the line manager **and** the department head. The right chunk was retrieved, but the small flan-t5-base model read the approval tiers only partly. This shows the limits of basic RAG with a small generator. A stronger generator (`--llm openai`, or `--llm-model google/flan-t5-large`) should handle multi-part answers like this better. The hybrid RAG repository addresses the retrieval side with reranking.
+
+## Web app (Streamlit + Groq)
+
+There's also a browser interface for chatting with the HR handbook:
+
+```bash
+pip install -r requirements.txt     # includes streamlit and openai
+streamlit run app.py
+```
+
+It opens at http://localhost:8501. In the sidebar:
+- **Answer model:** **Groq** (cloud), **flan-t5** (local, no key), or **Retrieval only**. Groq is the best quality and needs a free API key from [console.groq.com/keys](https://console.groq.com/keys).
+- **Groq key:** paste it in the sidebar. The app then loads Groq's current model list (default `llama-3.3-70b-versatile`). The key stays in your browser session and is never saved.
+- **Settings:** the number of retrieved passages.
+
+To avoid pasting the key every time, set it before launching: `set GROQ_API_KEY=gsk_...` on Windows, or `export GROQ_API_KEY=gsk_...` on macOS/Linux.
+
+Groq also works from the command line: `python query.py "your question" --llm groq`.
 
 ## Tests
 
