@@ -6,6 +6,39 @@ This repository is implementation **1 of 2** for the RAG assignment. The second 
 
 ---
 
+## ▶️ Run it as an app
+
+![Basic Vector RAG app demo](docs/app_demo.gif)
+
+*Screen recording of the app answering questions with a Groq-hosted LLM. Each answer comes with the retrieved chunks and their cosine similarity.*
+
+| Answer + sources | Retirement question → benefits policy |
+|---|---|
+| ![Lost laptop answer](docs/app_lost_laptop.png) | ![Retirement answer](docs/app_retirement.png) |
+
+### Start the app
+
+**1. Install** (once):
+```bash
+pip install -r requirements.txt
+```
+
+**2. Add your Groq key** (once). Copy `.env.example` to a new file named `.env` and paste your free key from [console.groq.com/keys](https://console.groq.com/keys):
+```
+GROQ_API_KEY=gsk_your_key_here
+```
+`.env` is git-ignored, so the key never goes to GitHub. You can also paste the key in the app's sidebar instead.
+
+**3. Open the app**, using any of these:
+- **Windows:** double-click **`run_app.bat`**
+- **Any OS:** `python app.py`
+- or `streamlit run app.py`
+
+The app opens in your browser at http://localhost:8501. In the sidebar, choose a Groq model; `llama-3.3-70b-versatile` gives the best answers. To run without a key, choose the local flan-t5 model or Retrieval only.
+
+
+---
+
 ## Approach
 
 Basic RAG is the classic "retrieve-then-read" pipeline:
@@ -70,6 +103,9 @@ rag-basic-vector/
 ├── tests/test_pipeline.py  # offline tests (no model downloads)
 ├── ingest.py               # CLI: build the index
 ├── app.py                  # Streamlit web app (Groq / local LLM)
+├── run_app.bat / run_app.sh # double-click launchers for the app
+├── .env.example            # template for your GROQ_API_KEY
+├── docs/                   # screenshots and demo GIF
 ├── query.py                # CLI: ask questions
 ├── demo.py                 # run example questions in one go
 └── requirements.txt
@@ -180,23 +216,12 @@ Output of `python demo.py` on a Windows laptop (CPU only, default models, about 
 - The unanswerable question got low similarity scores (below 0.17), and the model correctly said it didn't know.
 - ⚠️ The $1,500 expense answer is incomplete. The policy requires the line manager **and** the department head. The right chunk was retrieved, but the small flan-t5-base model read the approval tiers only partly. This shows the limits of basic RAG with a small generator. A stronger generator (`--llm openai`, or `--llm-model google/flan-t5-large`) should handle multi-part answers like this better. The hybrid RAG repository addresses the retrieval side with reranking.
 
-## Web app (Streamlit + Groq)
+## Web app details
 
-There's also a browser interface for chatting with the HR handbook:
-
-```bash
-pip install -r requirements.txt     # includes streamlit and openai
-streamlit run app.py
-```
-
-It opens at http://localhost:8501. In the sidebar:
-- **Answer model:** **Groq** (cloud), **flan-t5** (local, no key), or **Retrieval only**. Groq is the best quality and needs a free API key from [console.groq.com/keys](https://console.groq.com/keys).
-- **Groq key:** paste it in the sidebar. The app then loads Groq's current model list (default `llama-3.3-70b-versatile`). The key stays in your browser session and is never saved.
-- **Settings:** the number of retrieved passages.
-
-To avoid pasting the key every time, set it before launching: `set GROQ_API_KEY=gsk_...` on Windows, or `export GROQ_API_KEY=gsk_...` on macOS/Linux.
-
-Groq also works from the command line: `python query.py "your question" --llm groq`.
+The app is described [at the top of this README](#️-run-it-as-an-app). A few more details:
+- It reads `GROQ_API_KEY` from `.env` or the environment. You can also paste the key in the sidebar; it stays in your browser session and is never saved.
+- After you enter a key, the model list loads live from Groq, so new Groq models show up automatically.
+- `python query.py "your question" --llm groq` uses Groq from the command line too.
 
 ## Tests
 
